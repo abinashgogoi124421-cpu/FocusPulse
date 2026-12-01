@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
 }
 
 android {
@@ -62,5 +63,3 @@ dependencies {
     debugImplementation 'androidx.compose.ui:ui-tooling'
     kapt 'androidx.room:room-compiler:2.6.1'
 }
-
-apply plugin: 'kotlin-kapt'
