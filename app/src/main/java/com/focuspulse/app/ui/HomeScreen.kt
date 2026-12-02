@@ -41,10 +41,18 @@ fun HomeScreen() {
     val usage by flow.collectAsState(initial = emptyList())
     val totalMs = usage.sumOf { it.totalForegroundMs }
     val limitMs = app.prefs.dailyLimitMinutes * 60_000L
-    val progress = if (limitMs <= 0) 0f else totalMs.toFloat() / limitMs.toFloat()
+    val progress = if (limitMs <= 0) {
+        0f
+    } else {
+        totalMs.toFloat() / limitMs.toFloat()
+    }
     val categories = listOf(
-        Category.STUDY, Category.WORK, Category.SOCIAL,
-        Category.REELS, Category.GAME, Category.OTHER
+        Category.STUDY,
+        Category.WORK,
+        Category.SOCIAL,
+        Category.REELS,
+        Category.GAME,
+        Category.OTHER
     )
     val totals = Analyzer.categoryTotals(usage)
     val maxCat = totals.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
@@ -56,9 +64,13 @@ fun HomeScreen() {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Text("Today", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Screen time overview",
+            text = "Today",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Text(
+            text = "Screen time overview",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -71,13 +83,17 @@ fun HomeScreen() {
                 .padding(20.dp),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 RingChart(
                     progress = progress,
                     centerText = Analyzer.fmt(totalMs),
                     centerSub = "of ${app.prefs.dailyLimitMinutes}m goal"
                 )
+
                 Spacer(Modifier.height(12.dp))
+
                 Text(
                     text = when {
                         progress >= 1f -> "You hit your limit. Take a break."
@@ -98,19 +114,27 @@ fun HomeScreen() {
                 .padding(20.dp)
         ) {
             Column {
-                Text("Category shape", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Category shape",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
                 Spacer(Modifier.height(8.dp))
-                val values = categories.map { c ->
-                    (totals[c.name] ?: 0L).toFloat() / maxCat.toFloat()
+
+                val values = categories.map { category ->
+                    val categoryTotal = totals[category.name] ?: 0L
+                    categoryTotal.toFloat() / maxCat.toFloat()
                 }
+
                 PolygonChart(values = values)
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    categories.forEach { c ->
+                    categories.forEach { category ->
                         Text(
-                            c.label.take(4),
+                            text = category.label.take(4),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -127,11 +151,16 @@ fun HomeScreen() {
                 .padding(20.dp)
         ) {
             Column {
-                Text("By category", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "By category",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
                 Spacer(Modifier.height(8.dp))
+
                 BarChart(
-                    entries = categories.map { c ->
-                        c.label to (totals[c.name] ?: 0L)
+                    entries = categories.map { category ->
+                        category.label to (totals[category.name] ?: 0L)
                     }
                 )
             }
